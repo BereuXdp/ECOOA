@@ -1,0 +1,19 @@
+# dependências e build
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# variáveis de ambiente (chaves, tokens)
+.env
+.env*.local
+
+# referências visuais de terceiros (Pinterest, Dribbble, prévias de pacotes):
+# ficam só no computador, não vão para o repositório
+Referencia/
+estetica/
+
+# sistema
+.DS_Store
+Thumbs.db
