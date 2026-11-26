@@ -23,41 +23,44 @@ const ITENS = [
 const TAMBEM: Record<string, string[]> = Object.fromEntries(ITENS.map((i) => [i.href, i.tambem ?? []]));
 
 /**
- * Símbolo do ECOOA: balão de conversa com dois olhos.
- * O "oo" do nome vira o rosto. Mesmo desenho de src/app/icon.svg.
+ * Símbolo do ECOOA: o passarinho da direita da logo (ícone da barra lateral e favicon).
+ * `vivo`: respira, dá um pulinho de vez em quando, pisca e balança no hover (CSS .passaro-vivo em globals.css).
+ * `cantando`: pula no ritmo enquanto um disparo está rodando.
  */
-export function SimboloMarca({ className = "size-8", claro = false }: { className?: string; claro?: boolean }) {
-  // balão em forma de nuvem (círculos somados + pontinha de fala), com dois olhos.
-  // versão clara (sobre fundo azul): nuvem branca, olhos em azul
-  const balao = claro ? "#fff" : "var(--g-azul)";
-  const olho = claro ? "var(--g-azul)" : "#fff";
-  const pupila = claro ? "#fff" : "#1d1d1f";
+export function SimboloMarca({
+  className = "size-8",
+  claro = false,
+  vivo = false,
+  cantando = false,
+}: {
+  className?: string;
+  claro?: boolean;
+  vivo?: boolean;
+  cantando?: boolean;
+}) {
+  const fundo = claro ? "rounded-xl bg-white p-1" : "";
+  if (!vivo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src="/marca/ecooa-passarinho.png" alt="" width={256} height={256} className={`${className} ${fundo}`} aria-hidden />;
+  }
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <g fill={balao}>
-        <circle cx="19" cy="37" r="12" />
-        <circle cx="29" cy="26" r="14.5" />
-        <circle cx="43" cy="25" r="13.5" />
-        <circle cx="50" cy="37" r="11" />
-        <circle cx="34" cy="40" r="12" />
-        <path d="M17 45c-1 5-3 8.5-6 11.5 6.5.4 12.5-2.4 16.5-7.5Z" stroke={balao} strokeWidth="2.5" strokeLinejoin="round" />
-      </g>
-      <circle cx="27" cy="34" r="6" fill={olho} />
-      <circle cx="42" cy="34" r="6" fill={olho} />
-      <circle cx="28.7" cy="35" r="2.5" fill={pupila} />
-      <circle cx="43.7" cy="35" r="2.5" fill={pupila} />
-    </svg>
+    <span className={`passaro-vivo relative inline-block ${cantando ? "cantando" : ""} ${className} ${fundo}`} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/ecooa-passarinho.png" alt="" width={256} height={256} className="size-full" />
+      {/* mesmo desenho de olhos fechados, aparece por um instante para piscar */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/ecooa-passarinho-piscando.png" alt="" width={256} height={256} className="piscar absolute inset-0 size-full" />
+    </span>
   );
 }
 
-/** Logo completa: símbolo + "ecooa" com o "oo" em azul (ou tudo branco na versão clara) */
+/** Logo completa: "ECOOA" com os dois passarinhos no poleiro fazendo o "OO" (public/marca/ecooa-logo.png, 1972x532) */
 export function Logo({ href = "/painel", claro = false }: { href?: string; claro?: boolean }) {
   return (
-    <Link href={href} className={`flex items-center gap-2 ${claro ? "text-white" : ""}`} aria-label={MARCA.nome}>
-      <SimboloMarca className="size-8" claro={claro} />
-      <span className="font-marca text-[27px] leading-none tracking-[-0.02em]" aria-hidden>
-        ec<span className={claro ? "text-white/60" : "text-primaria"}>oo</span>a
-      </span>
+    // sobre fundo azul ou escuro (claro), a logo vai numa plaquinha branca para os passarinhos azuis não sumirem
+    <Link href={href} className={`flex w-max items-center ${claro ? "rounded-xl bg-white px-2.5 py-1" : ""}`} aria-label={MARCA.nome}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/ecooa-logo.png" alt="" width={1972} height={532} className={`${claro ? "h-[32px]" : "h-[40px]"} w-auto`} />
     </Link>
   );
 }
@@ -138,7 +141,7 @@ export function MenuConta({ lado = "baixo" }: { lado?: "baixo" | "lateral" }) {
 }
 
 // telas com layout próprio, sem o menu do sistema e sem exigir login
-const SEM_MENU = ["/", "/entrar"];
+const SEM_MENU = ["/", "/campanhas", "/entrar"]; // landings e login: sem menu e sem exigir conta
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [montado, setMontado] = useState(false);
@@ -166,7 +169,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* ---------- barra lateral só com ícones (computador), como no vídeo de referência ---------- */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[88px] flex-col items-center border-r border-borda bg-white py-7 lg:flex">
         <Link href="/painel" aria-label={MARCA.nome} title={MARCA.nome}>
-          <SimboloMarca className="size-11" />
+          <SimboloMarca className="size-11" vivo cantando={rodando} />
         </Link>
         <nav className="my-auto flex flex-col items-center gap-2">
           {ITENS.map(({ href, rotulo, icone: Icone }) => (

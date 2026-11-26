@@ -37,7 +37,6 @@ export function MotorDisparo() {
         telefone: item.cliente.telefone,
         categoria: item.categoria,
         campanhaId: item.campanha?.id,
-        vencimento: item.cliente.vencimento,
         texto: item.texto,
         data: new Date().toISOString(),
         status: telOk && !semWhats ? "enviada" : "falhou",

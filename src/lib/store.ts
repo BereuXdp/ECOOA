@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CONFIG_PADRAO, INTEGRACOES_PADRAO } from "./padrao";
-import { campanhaExemplo, clientesExemplo, historicoExemplo } from "./exemplo";
+import { campanhasExemplo, clientesExemplo, historicoExemplo } from "./exemplo";
 import type { Campanha, Cliente, Conexao, Config, Envio, Integracoes, Usuario } from "./tipos";
 import type { ItemFila } from "./regras";
 
@@ -28,7 +28,6 @@ interface Estado {
 
   setClientes: (c: Cliente[]) => void;
   adicionarClientes: (c: Cliente[]) => void;
-  marcarPago: (id: string, pago: boolean) => void;
   removerCliente: (id: string) => void;
   setConfig: (parcial: Partial<Config>) => void;
   setConexao: (parcial: Partial<Conexao>) => void;
@@ -80,13 +79,11 @@ export const useApp = create<Estado>()(
       setClientes: (clientes) => set({ clientes }),
       adicionarClientes: (novos) =>
         set((s) => {
-          // mesmo telefone + mesmo vencimento = mesmo registro: atualiza em vez de duplicar
-          const chave = (c: Cliente) => c.telefone + "|" + (c.vencimento ?? "");
-          const mapa = new Map(s.clientes.map((c) => [chave(c), c]));
-          for (const n of novos) mapa.set(chave(n), { ...mapa.get(chave(n)), ...n });
+          // mesmo telefone = mesmo contato: atualiza em vez de duplicar
+          const mapa = new Map(s.clientes.map((c) => [c.telefone, c]));
+          for (const n of novos) mapa.set(n.telefone, { ...mapa.get(n.telefone), ...n });
           return { clientes: [...mapa.values()] };
         }),
-      marcarPago: (id, pago) => set((s) => ({ clientes: s.clientes.map((c) => (c.id === id ? { ...c, pago } : c)) })),
       removerCliente: (id) => set((s) => ({ clientes: s.clientes.filter((c) => c.id !== id) })),
       setConfig: (p) => set((s) => ({ config: { ...s.config, ...p } })),
       setConexao: (p) => set((s) => ({ conexao: { ...s.conexao, ...p } })),
@@ -97,20 +94,30 @@ export const useApp = create<Estado>()(
         set((s) => ({
           clientes,
           envios: historicoExemplo(clientes),
-          config: { ...s.config, campanhas: s.config.campanhas?.length ? s.config.campanhas : [campanhaExemplo()] },
+          config: { ...s.config, campanhas: s.config.campanhas?.length ? s.config.campanhas : campanhasExemplo() },
         }));
       },
       limparTudo: () => set({ clientes: [], envios: [] }),
     }),
     {
+      // nome antigo da chave mantido para não perder os dados de quem já usa o protótipo
       name: "cobranca-zap-v1",
-      // dados salvos antes de existirem campanhas/integrações ganham os valores padrão
+      // dados salvos antes de existirem campanhas/integrações ganham os valores padrão;
+      // o que sobrou da antiga cobrança automática (regras, modelos, boleto do contato) é descartado
       merge: (salvo, atual) => {
         const s = (salvo ?? {}) as Partial<Estado>;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { regras, modelos, diasAntes, ...cfg } = (s.config ?? {}) as Config & Record<string, unknown>;
         return {
           ...atual,
           ...s,
-          config: { ...atual.config, ...s.config, campanhas: s.config?.campanhas ?? [] },
+          clientes: (s.clientes ?? []).map(({ id, nome, telefone, link }) => ({ id, nome, telefone, link })),
+          config: {
+            ...atual.config,
+            ...cfg,
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            campanhas: (cfg.campanhas ?? []).map(({ publico, ...c }: Campanha & { publico?: unknown }) => c),
+          },
           integracoes: { ...atual.integracoes, ...s.integracoes },
         };
       },

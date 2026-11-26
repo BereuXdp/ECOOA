@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff, FileSpreadsheet, Info, Lock, Mail, MessageSquareText, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { Logo } from "@/components/Shell";
-import { PessoaDisparo } from "@/components/Ilustracoes";
+import { PassaroBranco } from "@/components/Ilustracoes";
 import { useApp } from "@/lib/store";
 
 const emailValido = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
@@ -29,7 +29,7 @@ const COR_FORCA = ["var(--apagado)", "var(--g-vermelho)", "var(--g-laranja)", "v
 
 const PONTOS = [
   { icone: FileSpreadsheet, titulo: "Traz a planilha", texto: "CSV, Excel ou Google Planilhas." },
-  { icone: MessageSquareText, titulo: "Mensagem certa para cada um", texto: "Cobrança, oferta, aviso ou lembrete." },
+  { icone: MessageSquareText, titulo: "Mensagem certa para cada um", texto: "Oferta, promoção, aviso ou lembrete." },
   { icone: ShieldCheck, titulo: "Um envio por vez", texto: "Pausa e limite para proteger o número." },
 ];
 
@@ -131,7 +131,7 @@ function Entrar() {
           </div>
 
           <div className="hidden flex-1 items-center justify-center py-6 lg:flex">
-            <PessoaDisparo className="w-full max-w-[380px] [filter:brightness(0)_invert(1)]" />
+            <PassaroBranco className="w-full max-w-[320px]" />
           </div>
 
           <div className="mt-6 lg:mt-0">

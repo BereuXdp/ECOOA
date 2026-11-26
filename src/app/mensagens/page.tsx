@@ -1,26 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import { Bell, CalendarClock, Gift, Megaphone, MessageSquareText, Plus, Receipt, RotateCcw, Tag, Trash2, UserRoundCheck } from "lucide-react";
-import { Cabecalho, COR_CATEGORIA, Interruptor } from "@/components/ui";
+import { useRef, useState } from "react";
+import { Bell, CalendarClock, Gift, Megaphone, MessageSquareText, Plus, RotateCcw, Tag, Trash2, UserRoundCheck, Users } from "lucide-react";
+import { Cabecalho, Interruptor } from "@/components/ui";
 import { PreviaMensagem } from "@/components/PreviaMensagem";
 import { useApp } from "@/lib/store";
-import { classificar, descreverRegra, montarMensagem, noPublico, VARIAVEIS } from "@/lib/regras";
-import { CONFIG_PADRAO, novaCampanha } from "@/lib/padrao";
-import { hojeISO, novoId, somarDias } from "@/lib/formato";
-import {
-  CATEGORIAS,
-  NOME_CATEGORIA,
-  NOME_PUBLICO,
-  TIPOS_CAMPANHA,
-  type Campanha,
-  type Categoria,
-  type Cliente,
-  type ModoRepeticao,
-  type Publico,
-  type TipoCampanha,
-} from "@/lib/tipos";
+import { descreverRegra, montarMensagem, VARIAVEIS } from "@/lib/regras";
+import { MODELO_CAMPANHA, novaCampanha } from "@/lib/padrao";
+import { hojeISO, novoId } from "@/lib/formato";
+import { NOME_TIPO, TIPOS_CAMPANHA, type Campanha, type Cliente, type ModoRepeticao, type TipoCampanha } from "@/lib/tipos";
 
 const ICONE_TIPO: Record<TipoCampanha, React.ComponentType<{ className?: string }>> = {
   oferta: Tag,
@@ -31,28 +20,20 @@ const ICONE_TIPO: Record<TipoCampanha, React.ComponentType<{ className?: string 
   outro: MessageSquareText,
 };
 
-const DESCRICAO_COBRANCA: Record<Categoria, string> = {
-  emitido: "Quando o boleto é emitido e ainda falta tempo para vencer.",
-  a_vencer: "Lembrete nos dias antes do vencimento.",
-  inadimplente: "Depois que o boleto venceu sem pagamento.",
-};
-
 const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
-type Selecao = { tipo: "campanha"; id: string } | { tipo: "cobranca"; cat: Categoria };
-
 export default function Mensagens() {
-  const { config, setConfig, clientes, salvarCampanha, removerCampanha } = useApp();
+  const { config, clientes, salvarCampanha, removerCampanha } = useApp();
   const campanhas = config.campanhas ?? [];
-  const [sel, setSel] = useState<Selecao>(() => (campanhas[0] ? { tipo: "campanha", id: campanhas[0].id } : { tipo: "cobranca", cat: "a_vencer" }));
+  const [selId, setSelId] = useState<string | null>(() => campanhas[0]?.id ?? null);
   const [escolhendoTipo, setEscolhendoTipo] = useState(false);
 
-  const campanha = sel.tipo === "campanha" ? campanhas.find((c) => c.id === sel.id) : undefined;
+  const campanha = campanhas.find((c) => c.id === selId) ?? campanhas[0];
 
   function criar(tipo: TipoCampanha) {
     const c = novaCampanha(tipo, novoId(), hojeISO());
     salvarCampanha(c);
-    setSel({ tipo: "campanha", id: c.id });
+    setSelId(c.id);
     setEscolhendoTipo(false);
   }
 
@@ -60,10 +41,10 @@ export default function Mensagens() {
     <>
       <Cabecalho
         titulo="Mensagens"
-        descricao="Campanhas para ofertas, promoções, avisos e o que mais você quiser mandar, e a cobrança automática de boletos. Tudo é salvo na hora."
+        descricao="Ofertas, promoções, avisos, lembretes e o que mais você quiser mandar para os seus contatos. Tudo é salvo na hora."
         acoes={
           <button className="btn-primario" onClick={() => setEscolhendoTipo((v) => !v)}>
-            <Plus className="size-4" /> Nova campanha
+            <Plus className="size-4" /> Nova mensagem
           </button>
         }
       >
@@ -74,7 +55,7 @@ export default function Mensagens() {
               return (
                 <button key={t} onClick={() => criar(t)} className="flex items-center gap-2.5 rounded-2xl bg-cartao px-4 py-3 text-left text-sm shadow-[0_0_0_1px_var(--borda)] transition-colors hover:bg-primaria-clara hover:text-primaria">
                   <Icone className="size-4 text-primaria" />
-                  {NOME_CATEGORIA[t]}
+                  {NOME_TIPO[t]}
                 </button>
               );
             })}
@@ -84,17 +65,16 @@ export default function Mensagens() {
 
       <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* ---------- lista ---------- */}
-        <aside className="space-y-6">
-          <div>
-            <p className="etiqueta mb-3">Campanhas</p>
-            <div className="space-y-2">
+        <aside>
+          <p className="etiqueta mb-3">Suas mensagens</p>
+          <div className="space-y-2">
               {campanhas.map((c) => {
                 const Icone = ICONE_TIPO[c.tipo];
-                const ativo = sel.tipo === "campanha" && sel.id === c.id;
+                const ativo = campanha?.id === c.id;
                 return (
                   <button
                     key={c.id}
-                    onClick={() => setSel({ tipo: "campanha", id: c.id })}
+                    onClick={() => setSelId(c.id)}
                     className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${ativo ? "bg-contraste text-contraste-texto" : "bg-cartao hover:bg-cartao-2"}`}
                   >
                     <span className={`grid size-9 shrink-0 place-items-center rounded-full ${ativo ? "bg-white/15" : "bg-primaria-clara text-primaria"}`}>
@@ -103,7 +83,7 @@ export default function Mensagens() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{c.nome}</span>
                       <span className={`block truncate text-xs ${ativo ? "opacity-60" : "text-suave"}`}>
-                        {NOME_CATEGORIA[c.tipo]} · {descreverRegra(c.regra, true)}
+                        {NOME_TIPO[c.tipo]} · {descreverRegra(c.regra, true)}
                       </span>
                     </span>
                     <Status ligado={c.ativo} />
@@ -112,35 +92,9 @@ export default function Mensagens() {
               })}
               {campanhas.length === 0 && (
                 <button onClick={() => setEscolhendoTipo(true)} className="w-full rounded-2xl border border-dashed border-borda p-4 text-left text-sm text-suave hover:border-primaria hover:text-primaria">
-                  Nenhuma campanha ainda. Crie uma oferta, promoção ou aviso.
+                  Nenhuma mensagem ainda. Crie uma oferta, promoção ou aviso.
                 </button>
               )}
-            </div>
-          </div>
-
-          <div>
-            <p className="etiqueta mb-3">Cobrança automática</p>
-            <div className="space-y-2">
-              {CATEGORIAS.map((c) => {
-                const ativo = sel.tipo === "cobranca" && sel.cat === c;
-                return (
-                  <button
-                    key={c}
-                    onClick={() => setSel({ tipo: "cobranca", cat: c })}
-                    className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${ativo ? "bg-contraste text-contraste-texto" : "bg-cartao hover:bg-cartao-2"}`}
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${COR_CATEGORIA[c]} 16%, transparent)`, color: COR_CATEGORIA[c] }}>
-                      <Receipt className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{NOME_CATEGORIA[c]}</span>
-                      <span className={`block truncate text-xs ${ativo ? "opacity-60" : "text-suave"}`}>{descreverRegra(config.regras[c])}</span>
-                    </span>
-                    <Status ligado={config.regras[c].ativo} />
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </aside>
 
@@ -152,23 +106,27 @@ export default function Mensagens() {
             clientes={clientes}
             onChange={salvarCampanha}
             onRemover={() => {
-              if (!confirm(`Apagar a campanha “${campanha.nome}”?`)) return;
+              if (!confirm(`Apagar a mensagem “${campanha.nome}”?`)) return;
               removerCampanha(campanha.id);
-              setSel({ tipo: "cobranca", cat: "a_vencer" });
+              setSelId(null);
             }}
           />
         ) : (
-          <EditorCobranca
-            cat={sel.tipo === "cobranca" ? sel.cat : "a_vencer"}
-            clientes={clientes}
-            onTexto={(cat, texto) => setConfig({ modelos: { ...config.modelos, [cat]: texto } })}
-            onAtivo={(cat, v) => setConfig({ regras: { ...config.regras, [cat]: { ...config.regras[cat], ativo: v } } })}
-          />
+          <section className="cartao grid place-items-center p-10 text-center">
+            <div>
+              <p className="text-lg font-medium">Crie a sua primeira mensagem</p>
+              <p className="mt-1 text-sm text-suave">Escolha o tipo e escreva o texto. Ela vai para todos os seus contatos, no ritmo que você definir.</p>
+              <button className="btn-primario mx-auto mt-5" onClick={() => setEscolhendoTipo(true)}>
+                <Plus className="size-4" /> Nova mensagem
+              </button>
+            </div>
+          </section>
         )}
       </div>
     </>
   );
 }
+
 
 function Status({ ligado }: { ligado: boolean }) {
   return <span className={`size-2 shrink-0 rounded-full ${ligado ? "bg-[var(--g-verde)]" : "bg-apagado"}`} title={ligado ? "Ativa" : "Pausada"} />;
@@ -176,7 +134,7 @@ function Status({ ligado }: { ligado: boolean }) {
 
 /* ---------- editor de texto compartilhado ---------- */
 
-function EditorTexto({ texto, onChange, padrao, soGerais }: { texto: string; onChange: (t: string) => void; padrao?: string; soGerais?: boolean }) {
+function EditorTexto({ texto, onChange, padrao }: { texto: string; onChange: (t: string) => void; padrao?: string }) {
   const area = useRef<HTMLTextAreaElement>(null);
   function inserir(chave: string) {
     const el = area.current;
@@ -208,11 +166,10 @@ function EditorTexto({ texto, onChange, padrao, soGerais }: { texto: string; onC
           <button
             key={v.chave}
             onClick={() => inserir(v.chave)}
-            title={v.cobranca && soGerais ? `${v.desc} (só para contatos com boleto)` : v.desc}
+            title={v.desc}
             className="rounded-lg border border-borda bg-cartao-2 px-2.5 py-1 font-mono text-xs transition-colors hover:border-primaria hover:text-primaria"
           >
             {`{${v.chave}}`}
-            {v.cobranca && soGerais && <span className="ml-1 text-apagado">· boleto</span>}
           </button>
         ))}
       </div>
@@ -220,19 +177,10 @@ function EditorTexto({ texto, onChange, padrao, soGerais }: { texto: string; onC
   );
 }
 
-function exemploContato(lista: Cliente[], comBoleto: boolean): Cliente {
-  return (
-    lista[0] ?? {
-      id: "x",
-      nome: "Maria Aparecida",
-      telefone: "5585999999999",
-      valor: comBoleto ? 1250 : undefined,
-      vencimento: comBoleto ? somarDias(hojeISO(), 2) : undefined,
-      link: "https://exemplo.com.br/link",
-      pago: false,
-    }
-  );
+function exemploContato(lista: Cliente[]): Cliente {
+  return lista[0] ?? { id: "x", nome: "Maria Aparecida", telefone: "5585999999999", link: "https://exemplo.com.br/link" };
 }
+
 
 /* ---------- campanha ---------- */
 
@@ -245,20 +193,19 @@ function EditorCampanha({ campanha: c, clientes, onChange, onRemover }: { campan
     if (p.modo === "dias_seguidos" && (regra.dias < 1 || regra.dias > 5)) regra.dias = 1;
     muda({ regra });
   };
-  const publico = useMemo(() => clientes.filter((x) => noPublico(c.publico, classificar(x, config.diasAntes))), [clientes, c.publico, config.diasAntes]);
-  const contato = exemploContato(publico, false);
+  const contato = exemploContato(clientes);
 
   return (
     <section className="cartao grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <label className="rotulo" htmlFor="nome-camp">Nome da campanha</label>
+            <label className="rotulo" htmlFor="nome-camp">Nome da mensagem</label>
             <input id="nome-camp" className="campo text-base font-medium" value={c.nome} onChange={(e) => muda({ nome: e.target.value })} />
           </div>
           <div className="flex items-center gap-3 pt-7">
             <span className="text-sm">{c.ativo ? "Ativa" : "Pausada"}</span>
-            <Interruptor ligado={c.ativo} onChange={(v) => muda({ ativo: v })} rotulo="Ativar campanha" />
+            <Interruptor ligado={c.ativo} onChange={(v) => muda({ ativo: v })} rotulo="Ativar mensagem" />
           </div>
         </div>
 
@@ -273,26 +220,24 @@ function EditorCampanha({ campanha: c, clientes, onChange, onRemover }: { campan
                   onClick={() => muda({ tipo: t })}
                   className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${c.tipo === t ? "bg-contraste text-contraste-texto" : "bg-cartao-2 hover:bg-borda"}`}
                 >
-                  <Icone className="size-3.5" /> {NOME_CATEGORIA[t]}
+                  <Icone className="size-3.5" /> {NOME_TIPO[t]}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <EditorTexto texto={c.texto} onChange={(texto) => muda({ texto })} soGerais />
+        <EditorTexto texto={c.texto} onChange={(texto) => muda({ texto })} padrao={MODELO_CAMPANHA[c.tipo].texto} />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="rotulo">Para quem</label>
-            <select className="campo" value={c.publico} onChange={(e) => muda({ publico: e.target.value as Publico })}>
-              {(Object.keys(NOME_PUBLICO) as Publico[]).map((p) => (
-                <option key={p} value={p}>{NOME_PUBLICO[p]}</option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-suave">
-              {publico.length} contato{publico.length === 1 ? "" : "s"} hoje
+            <p className="rotulo">Para quem</p>
+            <p className="campo flex items-center gap-2 bg-cartao-2">
+              <Users className="size-4 text-suave" /> Todos os contatos ({clientes.length})
             </p>
+            <Link href="/clientes" className="mt-1.5 inline-block text-xs text-suave underline">
+              Ver contatos
+            </Link>
           </div>
           <div>
             <label className="rotulo">Repetição</label>
@@ -354,7 +299,7 @@ function EditorCampanha({ campanha: c, clientes, onChange, onRemover }: { campan
             .
           </p>
           <button className="btn-perigo py-2" onClick={onRemover}>
-            <Trash2 className="size-4" /> Apagar campanha
+            <Trash2 className="size-4" /> Apagar mensagem
           </button>
         </div>
       </div>
@@ -364,61 +309,6 @@ function EditorCampanha({ campanha: c, clientes, onChange, onRemover }: { campan
           Prévia para <b className="text-texto">{contato.nome}</b>
         </p>
         <PreviaMensagem texto={montarMensagem(c.texto, contato, config.empresa)} contato={config.empresa} />
-      </div>
-    </section>
-  );
-}
-
-/* ---------- cobrança automática ---------- */
-
-function EditorCobranca({
-  cat,
-  clientes,
-  onTexto,
-  onAtivo,
-}: {
-  cat: Categoria;
-  clientes: Cliente[];
-  onTexto: (c: Categoria, t: string) => void;
-  onAtivo: (c: Categoria, v: boolean) => void;
-}) {
-  const { config } = useApp();
-  const regra = config.regras[cat];
-  const daCategoria = useMemo(() => clientes.filter((x) => classificar(x, config.diasAntes) === cat), [clientes, cat, config.diasAntes]);
-  const contato = exemploContato(daCategoria, true);
-
-  return (
-    <section className="cartao grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="etiqueta">Cobrança automática</p>
-            <h2 className="mt-2 text-2xl font-medium tracking-tight">{NOME_CATEGORIA[cat]}</h2>
-            <p className="mt-1 text-sm text-suave">{DESCRICAO_COBRANCA[cat]}</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm">{regra.ativo ? "Ativa" : "Pausada"}</span>
-            <Interruptor ligado={regra.ativo} onChange={(v) => onAtivo(cat, v)} rotulo={`Ativar ${NOME_CATEGORIA[cat]}`} />
-          </div>
-        </div>
-
-        <EditorTexto texto={config.modelos[cat]} onChange={(t) => onTexto(cat, t)} padrao={CONFIG_PADRAO.modelos[cat]} />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borda pt-5 text-sm">
-          <p className="text-suave">
-            Envio: <b className="text-texto">{descreverRegra(regra).toLowerCase()}</b> · {daCategoria.length} contato{daCategoria.length === 1 ? "" : "s"} nesta situação hoje
-          </p>
-          <Link href="/agendamento" className="btn-secundario py-2">
-            <CalendarClock className="size-4" /> Mudar a repetição
-          </Link>
-        </div>
-      </div>
-
-      <div className="xl:sticky xl:top-6 xl:self-start">
-        <p className="mb-3 text-center text-sm text-suave">
-          Prévia para <b className="text-texto">{contato.nome}</b>
-        </p>
-        <PreviaMensagem texto={montarMensagem(config.modelos[cat], contato, config.empresa)} contato={config.empresa} />
       </div>
     </section>
   );

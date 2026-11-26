@@ -322,9 +322,50 @@ body {
   animation: respirar 3.6s ease-in-out infinite;
 }
 
+/* Passarinho da barra lateral (SimboloMarca vivo): respira, dá um pulinho de vez em quando,
+   pisca sozinho, balança no hover e pula no ritmo enquanto um disparo está rodando. */
+@keyframes passaro-pulinho {
+  0%, 62%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(0) scale(1.015, 0.985); } /* respirando */
+  70% { transform: translateY(1px) scale(1.06, 0.92); } /* agacha */
+  76% { transform: translateY(-6px) scale(0.96, 1.06); } /* pula */
+  82% { transform: translateY(0) scale(1.05, 0.94); } /* cai */
+  88% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes passaro-piscar {
+  0%, 44%, 49%, 87%, 92%, 100% { opacity: 0; }
+  45.5%, 47.5%, 88.5%, 90.5% { opacity: 1; }
+}
+@keyframes passaro-mexer {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  60% { transform: rotate(7deg); }
+}
+@keyframes passaro-cantar {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.95); }
+  50% { transform: translateY(-5px) scale(0.97, 1.04); }
+}
+.passaro-vivo {
+  transform-origin: 50% 95%;
+  animation: passaro-pulinho 6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.passaro-vivo .piscar {
+  opacity: 0;
+  animation: passaro-piscar 5.2s linear infinite;
+}
+a:hover > .passaro-vivo {
+  animation: passaro-mexer 0.55s ease-in-out;
+}
+.passaro-vivo.cantando {
+  animation: passaro-cantar 0.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .group:hover .desenho-vivo,
-  .desenho-solto {
+  .desenho-solto,
+  .passaro-vivo,
+  .passaro-vivo .piscar,
+  a:hover > .passaro-vivo {
     animation: none;
   }
 }

@@ -11,9 +11,9 @@ const fonteMarca = Paytone_One({ subsets: ["latin"], weight: "400", variable: "-
 
 export const metadata: Metadata = {
   metadataBase: new URL(MARCA.site),
-  title: `${MARCA.nome}: cobranças e ofertas pelo seu WhatsApp, direto da planilha`,
+  title: `${MARCA.nome}: disparo de mensagens pelo seu WhatsApp, direto da planilha`,
   description:
-    `Dispare cobranças de boleto, lembretes, ofertas e avisos pelo WhatsApp do seu próprio número, a partir da sua planilha. Um envio por vez, com pausas para proteger o número. ${MARCA.preco}.`,
+    `Dispare ofertas, promoções, avisos e lembretes pelo WhatsApp do seu próprio número, a partir da sua planilha. Um envio por vez, com pausas para proteger o número. ${MARCA.preco}.`,
   alternates: { canonical: "/" },
 };
 

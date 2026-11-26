@@ -1,17 +1,13 @@
-import { lerData, lerValor, normalizarTelefone, novoId } from "./formato";
+import { normalizarTelefone, novoId } from "./formato";
 import type { Cliente } from "./tipos";
 
 export type Linha = Record<string, unknown>;
-export type Campo = "nome" | "telefone" | "valor" | "vencimento" | "link" | "status";
+export type Campo = "nome" | "telefone" | "link";
 
 export const CAMPOS: { campo: Campo; rotulo: string; obrigatorio: boolean; palpites: string[] }[] = [
   { campo: "nome", rotulo: "Nome do contato", obrigatorio: true, palpites: ["nome", "cliente", "razao", "razão", "sacado"] },
   { campo: "telefone", rotulo: "Telefone / WhatsApp", obrigatorio: true, palpites: ["whats", "telefone", "celular", "fone", "contato"] },
-  // valor e vencimento só são usados na cobrança automática
-  { campo: "valor", rotulo: "Valor do boleto", obrigatorio: false, palpites: ["valor", "total", "preço", "preco", "montante"] },
-  { campo: "vencimento", rotulo: "Vencimento", obrigatorio: false, palpites: ["venc", "data"] },
-  { campo: "link", rotulo: "Link (boleto, catálogo…)", obrigatorio: false, palpites: ["link", "boleto", "url"] },
-  { campo: "status", rotulo: "Situação (pago?)", obrigatorio: false, palpites: ["status", "situa", "pago"] },
+  { campo: "link", rotulo: "Link (catálogo, pedido…)", obrigatorio: false, palpites: ["link", "url", "site", "catalogo", "catálogo"] },
 ];
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -47,8 +43,6 @@ export interface Resultado {
   problemas: { linha: number; nome: string; motivo: string }[];
 }
 
-const PAGO = /^(pago|paga|quitado|liquidado|sim|ok|baixado)$/i;
-
 export function converter(linhas: Linha[], mapa: Record<Campo, string>): Resultado {
   const validos: Cliente[] = [];
   const problemas: Resultado["problemas"] = [];
@@ -59,12 +53,6 @@ export function converter(linhas: Linha[], mapa: Record<Campo, string>): Resulta
     const motivos: string[] = [];
     const telefone = normalizarTelefone(String(pega("telefone")));
     if (!telefone) motivos.push("telefone inválido");
-    // célula vazia = contato sem cobrança; preenchida com algo inválido = problema
-    const vazio = (c: Campo) => String(pega(c) ?? "").trim() === "";
-    const valor = vazio("valor") ? undefined : lerValor(pega("valor"));
-    if (valor === null) motivos.push("valor inválido");
-    const vencimento = vazio("vencimento") ? undefined : lerData(pega("vencimento"));
-    if (vencimento === null) motivos.push("data de vencimento inválida");
     if (!nome) motivos.push("sem nome");
     if (motivos.length) {
       problemas.push({ linha: i + 2, nome: nome || "(sem nome)", motivo: motivos.join(", ") });
@@ -74,10 +62,7 @@ export function converter(linhas: Linha[], mapa: Record<Campo, string>): Resulta
       id: novoId(),
       nome,
       telefone: telefone!,
-      valor: valor ?? undefined,
-      vencimento: vencimento ?? undefined,
       link: String(pega("link") ?? "").trim() || undefined,
-      pago: PAGO.test(String(pega("status") ?? "").trim()),
     });
   });
   return { validos, problemas };

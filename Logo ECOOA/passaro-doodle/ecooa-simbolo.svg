@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 0 680 530"><defs><filter id="t0" x="-10%" y="-10%" width="120%" height="120%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="7"/>
+  <feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs><g filter="url(#t0)">
+  <!-- risquinhos de velocidade -->
+  <path d="M120 214 L76 196 M96 266 L44 260 M112 410 L70 426" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cauda de penas -->
+  <path d="M214 300 C178 276 144 252 110 232 C126 266 156 294 204 320Z" fill="#007aff"/>
+  <path d="M206 326 C164 318 126 314 88 320 C120 340 158 350 204 348Z" fill="#007aff"/>
+  <path d="M214 352 C176 364 144 382 118 408 C158 406 192 390 222 372Z" fill="#007aff"/>
+  <!-- perninhas -->
+  <path d="M330 436 L326 486 M326 486 L304 500 M326 486 L326 510 M326 486 L348 500" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 436 L404 486 M404 486 L382 500 M404 486 L404 510 M404 486 L426 500" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- asa erguida -->
+  <path d="M372 178 C370 110 332 56 262 26 C260 52 266 72 280 88 C252 80 226 84 204 98 C224 114 244 124 264 130 C242 136 222 148 210 166 C240 180 272 190 302 198Z" fill="#007aff"/>
+  <path d="M318 84 C336 106 346 130 350 156" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <!-- corpo e cabeça -->
+  <path d="M196 296 C196 202 268 140 362 140 C456 140 526 206 526 296 C526 388 456 446 362 446 C268 446 196 388 196 296Z" fill="#fff" stroke="#007aff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- topete -->
+  <path d="M380 142 C384 118 398 104 418 100 M400 146 C410 128 428 120 446 122" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round"/>
+  <!-- rosto: olho feliz e bochecha -->
+  <path d="M424 232 Q440 212 458 230" fill="none" stroke="#007aff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="446" cy="276" rx="16" ry="10" fill="#007aff" opacity=".35"/>
+  <!-- carta presa entre as duas partes do bico -->
+  <g transform="rotate(10 630 304)">
+    <rect x="576" y="266" width="112" height="76" rx="10" fill="#fff" stroke="#007aff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M592 282 L632 310 L672 282" fill="none" stroke="#007aff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- bico pontudo (de cima e de baixo) -->
+  <path d="M498 232 L622 272 L504 290Z" fill="#007aff" stroke="#007aff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M504 300 L596 314 L500 334Z" fill="#007aff" stroke="#007aff" stroke-width="6" stroke-linejoin="round"/>
+  </g></svg>

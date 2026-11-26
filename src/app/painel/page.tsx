@@ -8,15 +8,14 @@ import { Revelar } from "@/components/Revelar";
 import { MenuConta } from "@/components/Shell";
 import { Caixa, Desenho, Mascote } from "@/components/Ilustracoes";
 import { useApp, useMotor } from "@/lib/store";
-import { classificar, foraDoHorario, montarFila, noPublico, type ItemFila } from "@/lib/regras";
+import { foraDoHorario, montarFila, type ItemFila } from "@/lib/regras";
 import { formatarHora, hojeISO, somarDias } from "@/lib/formato";
-import { NOME_CATEGORIA, type Campanha, type Envio, type TipoCampanha } from "@/lib/tipos";
+import { NOME_TIPO, type Campanha, type Envio, type TipoCampanha } from "@/lib/tipos";
 
 /* ---------- utilidades ---------- */
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const dataCurta = (iso: string) => `${+iso.slice(8, 10)} ${MESES[+iso.slice(5, 7) - 1].slice(0, 3)}`;
-const reais = (v: number) => "R$ " + Math.round(v).toLocaleString("pt-BR");
 
 interface Totais {
   enviadas: number;
@@ -37,14 +36,14 @@ function totais(envios: Envio[], de: string, ate: string): Totais {
   return t;
 }
 
-/** Ilustração de cada tipo de campanha (Open Doodles recoloridos) */
+/** Ilustração de cada tipo de campanha (variações do passarinho) */
 const DESENHO_TIPO: Record<TipoCampanha, string> = {
-  oferta: "unboxing",
-  promocao: "jumping",
-  aviso: "selfie",
-  lembrete: "reading-side",
-  reativacao: "loving",
-  outro: "chilling",
+  oferta: "passaro-caixa",
+  promocao: "passaro-festa",
+  aviso: "passaro-celular",
+  lembrete: "passaro-calendario",
+  reativacao: "passaro-coracao",
+  outro: "passaro-carta",
 };
 
 /* ---------- página ---------- */
@@ -136,38 +135,19 @@ function Campanhas() {
   const cartoes = useMemo<CartaoCampanha[]>(() => {
     const lista: CartaoCampanha[] = [];
 
-    // cobrança automática: quanto dos boletos já está pago
-    const comBoleto = clientes.filter((c) => c.vencimento);
-    if (comBoleto.length) {
-      const pagos = comBoleto.filter((c) => c.pago).length;
-      const atrasados = comBoleto.filter((c) => classificar(c, config.diasAntes) === "inadimplente").length;
-      lista.push({
-        id: "cobranca",
-        titulo: "Cobrança automática",
-        etiqueta: "Cobrança",
-        corEtiqueta: "bg-alerta-clara text-alerta",
-        desenho: "reading-side",
-        cor: "var(--g-laranja)",
-        progresso: pagos / comBoleto.length,
-        legenda: `${pagos} de ${comBoleto.length} pagos · ${atrasados} em atraso`,
-        ativa: Object.values(config.regras).some((r) => r.ativo),
-      });
-    }
-
-    // campanhas: quantos do público já receberam
+    // campanhas: quantos contatos já receberam
     const ordenadas = [...(config.campanhas ?? [])].sort((a, b) => Number(b.ativo) - Number(a.ativo));
     for (const c of ordenadas) {
-      const publico = clientes.filter((x) => noPublico(c.publico, classificar(x, config.diasAntes)));
       const receberam = new Set(envios.filter((e) => e.campanhaId === c.id && e.status === "enviada").map((e) => e.telefone)).size;
       lista.push({
         id: c.id,
         titulo: c.nome,
-        etiqueta: NOME_CATEGORIA[c.tipo],
+        etiqueta: NOME_TIPO[c.tipo],
         corEtiqueta: "bg-primaria-clara text-primaria",
         desenho: DESENHO_TIPO[c.tipo],
         cor: "var(--g-azul)",
-        progresso: publico.length ? receberam / publico.length : 0,
-        legenda: `${receberam} de ${publico.length} contatos receberam`,
+        progresso: clientes.length ? receberam / clientes.length : 0,
+        legenda: `${receberam} de ${clientes.length} contatos receberam`,
         ativa: c.ativo,
       });
     }
@@ -209,7 +189,7 @@ function Campanhas() {
             <span className="grid size-12 place-items-center rounded-full bg-white text-primaria shadow-sm transition-transform group-hover:scale-110">
               <Plus className="size-5" />
             </span>
-            <p className="mt-4 font-medium">Nova campanha</p>
+            <p className="mt-4 font-medium">Nova mensagem</p>
             <p className="mt-1 max-w-[200px] text-xs text-suave">Oferta, promoção, aviso, lembrete ou reativação de cliente.</p>
           </Link>
         </Revelar>
@@ -231,23 +211,17 @@ function Variacao({ atual, anterior }: { atual: number; anterior: number }) {
 }
 
 function Estatisticas() {
-  const { envios, clientes, config } = useApp();
+  const { envios, clientes } = useApp();
   const [periodo, setPeriodo] = useState<7 | 14 | 30>(14);
   const hoje = hojeISO();
   const atual = totais(envios, somarDias(hoje, -(periodo - 1)), hoje);
   const anterior = totais(envios, somarDias(hoje, -(periodo * 2 - 1)), somarDias(hoje, -periodo));
   const taxa = (t: Totais) => (t.enviadas ? Math.round((t.responderam / t.enviadas) * 100) : 0);
-  const emAberto = clientes.reduce((s, c) => {
-    const sit = classificar(c, config.diasAntes);
-    return sit === "pago" || sit === "contato" ? s : s + (c.valor ?? 0);
-  }, 0);
-  const atrasados = clientes.filter((c) => classificar(c, config.diasAntes) === "inadimplente").length;
-
   const itens = [
     { rotulo: "Enviadas", valor: atual.enviadas.toLocaleString("pt-BR"), extra: <Variacao atual={atual.enviadas} anterior={anterior.enviadas} /> },
     { rotulo: "Responderam", valor: atual.responderam.toLocaleString("pt-BR"), extra: <Variacao atual={atual.responderam} anterior={anterior.responderam} /> },
     { rotulo: "Taxa de resposta", valor: `${taxa(atual)}%`, extra: <Variacao atual={taxa(atual)} anterior={taxa(anterior)} /> },
-    { rotulo: "Em aberto", valor: reais(emAberto), extra: <span className={`text-xs ${atrasados ? "text-perigo" : "text-apagado"}`}>{atrasados} em atraso</span> },
+    { rotulo: "Contatos", valor: clientes.length.toLocaleString("pt-BR"), extra: <span className={`text-xs ${atual.falhas ? "text-perigo" : "text-apagado"}`}>{atual.falhas} falha{atual.falhas === 1 ? "" : "s"} no período</span> },
   ];
 
   return (
@@ -301,7 +275,7 @@ function UltimosEnvios() {
               <Avatar nome={e.nome} />
               <span className="min-w-0 flex-1 truncate font-medium">{e.nome}</span>
               <span className="hidden sm:block">
-                <Selo situacao={e.categoria} />
+                <Selo tipo={e.categoria} />
               </span>
               <span className="hidden w-24 text-right text-suave tabular-nums md:block">{e.data.slice(0, 10) === hoje ? `hoje ${formatarHora(e.data)}` : dataCurta(e.data)}</span>
               <span className={`w-20 text-right font-medium ${e.status === "falhou" ? "text-perigo" : e.respondeu ? "text-primaria" : "text-suave"}`}>
@@ -338,30 +312,29 @@ function PainelLateral({ fila }: { fila: ItemFila[] }) {
         <MenuConta />
       </div>
       <Calendario />
-      <Desenho nome="sitting-reading" className="desenho-solto mx-auto my-6 h-44 w-full" />
+      <Desenho nome="passaro-feliz" className="desenho-solto mx-auto my-6 h-44 w-full" />
       <Disparo fila={fila} />
     </aside>
   );
 }
 
 function Calendario() {
-  const { envios, clientes, config } = useApp();
+  const { envios, config } = useApp();
   const hoje = hojeISO();
   const [mes, setMes] = useState(() => hoje.slice(0, 7)); // AAAA-MM
   const [ano, m] = mes.split("-").map(Number);
 
-  // o que acontece em cada dia: envios (verde), campanha começando (azul), boleto vencendo (laranja)
+  // o que acontece em cada dia: envios (verde) e campanha começando (azul)
   const marcas = useMemo(() => {
-    const r = new Map<string, { envios: number; campanhas: Campanha[]; boletos: number }>();
+    const r = new Map<string, { envios: number; campanhas: Campanha[] }>();
     const pega = (d: string) => {
-      if (!r.has(d)) r.set(d, { envios: 0, campanhas: [], boletos: 0 });
+      if (!r.has(d)) r.set(d, { envios: 0, campanhas: [] });
       return r.get(d)!;
     };
     for (const e of envios) if (e.status === "enviada" && e.data.startsWith(mes)) pega(e.data.slice(0, 10)).envios++;
     for (const c of config.campanhas ?? []) if (c.inicio.startsWith(mes)) pega(c.inicio).campanhas.push(c);
-    for (const c of clientes) if (c.vencimento?.startsWith(mes) && !c.pago) pega(c.vencimento).boletos++;
     return r;
-  }, [envios, clientes, config.campanhas, mes]);
+  }, [envios, config.campanhas, mes]);
 
   const primeiro = new Date(ano, m - 1, 1);
   const vazios = (primeiro.getDay() + 6) % 7; // semana começa na segunda
@@ -400,7 +373,7 @@ function Calendario() {
           const k = marcas.get(d);
           const ehHoje = d === hoje;
           const dica = k
-            ? [k.envios && `${k.envios} mensagens enviadas`, k.campanhas.length && `começa: ${k.campanhas.map((c) => c.nome).join(", ")}`, k.boletos && `${k.boletos} boleto(s) vencendo`]
+            ? [k.envios && `${k.envios} mensagens enviadas`, k.campanhas.length && `começa: ${k.campanhas.map((c) => c.nome).join(", ")}`]
                 .filter(Boolean)
                 .join(" · ")
             : undefined;
@@ -410,7 +383,6 @@ function Calendario() {
               <span className="flex h-1.5 gap-0.5">
                 {k?.envios ? <span className="size-1 rounded-full bg-[var(--g-verde)]" /> : null}
                 {k?.campanhas.length ? <span className="size-1 rounded-full bg-[var(--g-azul)]" /> : null}
-                {k?.boletos ? <span className="size-1 rounded-full bg-[var(--g-laranja)]" /> : null}
               </span>
             </div>
           );
@@ -422,9 +394,6 @@ function Calendario() {
         </span>
         <span className="flex items-center gap-1">
           <span className="size-1.5 rounded-full bg-[var(--g-azul)]" /> campanha
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="size-1.5 rounded-full bg-[var(--g-laranja)]" /> vencimento
         </span>
       </div>
     </div>
@@ -451,7 +420,7 @@ function Disparo({ fila }: { fila: ItemFila[] }) {
   const feitos = motor.total - motor.fila.length;
   const segundos = motor.proximoEm ? Math.max(0, Math.ceil((motor.proximoEm - agora) / 1000)) : null;
   const desconectado = conexao.status !== "conectado";
-  const campanhas = fila.filter((f) => f.campanha).length;
+  const campanhas = new Set(fila.map((f) => f.campanha?.id)).size;
 
   return (
     <div id="disparo" className="scroll-mt-10 space-y-3">
@@ -463,7 +432,7 @@ function Disparo({ fila }: { fila: ItemFila[] }) {
               {fila.length} <span className="text-sm font-normal tracking-normal text-suave">mensage{fila.length === 1 ? "m" : "ns"}</span>
             </p>
             <p className="mt-1.5 text-xs text-suave">
-              {fila.length - campanhas} de cobrança · {campanhas} de campanhas
+              {campanhas} campanha{campanhas === 1 ? "" : "s"} ativa{campanhas === 1 ? "" : "s"} · para {new Set(fila.map((f) => f.cliente.telefone)).size} contatos
             </p>
           </>
         ) : (

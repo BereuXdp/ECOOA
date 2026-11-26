@@ -9,21 +9,20 @@ export const dynamic = "force-static";
 export function GET() {
   const texto = `# ${MARCA.nome}
 
-> O ${MARCA.nome} é uma plataforma para disparar mensagens pelo WhatsApp a partir de uma planilha: cobranças de boleto, lembretes de vencimento, ofertas, promoções, avisos e reativação de clientes. As mensagens saem do WhatsApp da própria empresa.
+> O ${MARCA.nome} é uma plataforma para disparar mensagens pelo WhatsApp a partir de uma planilha: ofertas, promoções, avisos, lembretes e reativação de clientes. As mensagens saem do WhatsApp da própria empresa.
 
-O ${MARCA.nome} é feito para pequenos e médios negócios que vendem a prazo ou falam com muitos clientes, como confecções e lojas de atacado. A empresa importa a lista de contatos, conecta o seu número de WhatsApp lendo um QR code e escolhe quando cada mensagem sai. O sistema monta a fila do dia sozinho e envia uma mensagem por vez, com pausas.
+O ${MARCA.nome} é feito para pequenos e médios negócios que falam com muitos clientes, como confecções e lojas de atacado. A empresa importa a lista de contatos, conecta o seu número de WhatsApp lendo um QR code e escolhe quando cada mensagem sai. O sistema monta a fila do dia sozinho e envia uma mensagem por vez, com pausas.
 
 ## Como funciona
 
-1. Importação da planilha: CSV, Excel ou Google Planilhas. Só nome e telefone são obrigatórios; valor e vencimento do boleto ativam a cobrança automática.
+1. Importação da planilha: CSV, Excel ou Google Planilhas. Só nome e telefone são obrigatórios; um link por contato (catálogo, pedido) é opcional.
 2. Conexão do WhatsApp: a empresa lê um QR code com o celular, como no WhatsApp Web. As mensagens saem do número dela.
 3. Agendamento: uma vez, de 1 a 5 dias seguidos, a cada 2 ou 3 dias ou toda semana.
 
 ## Recursos
 
-- Cobrança automática: separa boleto emitido, perto de vencer e inadimplente pela data de vencimento
-- Campanhas: oferta, promoção, aviso, lembrete e reativação de cliente, para todos os contatos ou para uma parte da lista
-- Mensagens personalizadas com variáveis como {nome}, {valor}, {vencimento} e {link}
+- Campanhas: oferta, promoção, aviso, lembrete e reativação de cliente, para todos os contatos
+- Mensagens personalizadas com variáveis como {nome}, {primeiro_nome}, {empresa} e {link}
 - Proteção do número: um envio por vez, pausa aleatória entre mensagens, limite diário e horário comercial
 - Painel com mensagens enviadas, falhas e quantos clientes responderam
 - Integrações: Evolution API, webhook e API própria

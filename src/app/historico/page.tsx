@@ -5,7 +5,7 @@ import { ChevronDown, Download, History, Search } from "lucide-react";
 import { Cabecalho, Selo, Vazio } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { formatarDataHora, formatarTelefone } from "@/lib/formato";
-import { CATEGORIAS, NOME_CATEGORIA, TIPOS_CAMPANHA, type TipoMensagem } from "@/lib/tipos";
+import { NOME_TIPO, TIPOS_CAMPANHA, nomeTipo, type TipoMensagem } from "@/lib/tipos";
 
 type FiltroStatus = "todos" | "enviada" | "falhou" | "respondeu";
 
@@ -30,7 +30,7 @@ export default function Historico() {
   function exportar() {
     const linhas = [["Data", "Cliente", "Telefone", "Tipo", "Status", "Erro", "Respondeu", "Mensagem"]];
     for (const e of filtrados)
-      linhas.push([formatarDataHora(e.data), e.nome, e.telefone, NOME_CATEGORIA[e.categoria], e.status, e.erro ?? "", e.respondeu ? "sim" : "não", e.texto.replace(/\n/g, " ")]);
+      linhas.push([formatarDataHora(e.data), e.nome, e.telefone, nomeTipo(e.categoria), e.status, e.erro ?? "", e.respondeu ? "sim" : "não", e.texto.replace(/\n/g, " ")]);
     const csv = "﻿" + linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -85,16 +85,9 @@ export default function Historico() {
             ))}
             <select className="campo w-auto py-1.5" value={cat} onChange={(e) => setCat(e.target.value as TipoMensagem | "todas")}>
               <option value="todas">Todos os tipos</option>
-              <optgroup label="Cobrança automática">
-                {CATEGORIAS.map((c) => (
-                  <option key={c} value={c}>{NOME_CATEGORIA[c]}</option>
-                ))}
-              </optgroup>
-              <optgroup label="Campanhas">
-                {TIPOS_CAMPANHA.map((c) => (
-                  <option key={c} value={c}>{NOME_CATEGORIA[c]}</option>
-                ))}
-              </optgroup>
+              {TIPOS_CAMPANHA.map((c) => (
+                <option key={c} value={c}>{NOME_TIPO[c]}</option>
+              ))}
             </select>
             <div className="relative ml-auto w-full sm:w-60">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-suave" />
@@ -112,7 +105,7 @@ export default function Historico() {
                     <span className="block truncate text-sm font-medium">{e.nome}</span>
                     <span className="block text-xs text-suave">{formatarTelefone(e.telefone)}</span>
                   </span>
-                  <span className="hidden sm:block"><Selo situacao={e.categoria} /></span>
+                  <span className="hidden sm:block"><Selo tipo={e.categoria} /></span>
                   <span className="w-24 text-right text-xs">
                     {e.status === "falhou" ? <span className="text-perigo">{e.erro}</span> : e.respondeu ? <span className="font-medium text-primaria">respondeu</span> : <span className="text-suave">entregue</span>}
                   </span>

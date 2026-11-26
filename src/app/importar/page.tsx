@@ -6,7 +6,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Download, FileSpreadsheet, Link2,
 import { Cabecalho, Cartao } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { adivinharMapa, CAMPOS, converter, lerArquivo, lerCSV, linkCSVGoogle, type Campo, type Linha } from "@/lib/planilha";
-import { formatarData, formatarMoeda, formatarTelefone } from "@/lib/formato";
+import { formatarTelefone } from "@/lib/formato";
 
 type Passo = "fonte" | "colunas" | "revisar";
 
@@ -74,7 +74,7 @@ export default function Importar() {
 
   return (
     <>
-      <Cabecalho titulo="Importar planilha" descricao="Traga a lista de contatos. Só nome e telefone são obrigatórios. Valor e vencimento do boleto são opcionais e ativam a cobrança automática para aquele contato.">
+      <Cabecalho titulo="Importar planilha" descricao="Traga a lista de contatos. Só nome e telefone são obrigatórios. Se a planilha tiver um link por contato (catálogo, pedido…), ele entra na variável {link} da mensagem.">
         <ol className="flex flex-wrap gap-2 text-sm">
           {(["fonte", "colunas", "revisar"] as Passo[]).map((p, i) => {
             const atual = ["fonte", "colunas", "revisar"].indexOf(passo);
@@ -224,9 +224,7 @@ export default function Importar() {
                   <tr>
                     <th className="pb-2 font-medium">Nome</th>
                     <th className="pb-2 font-medium">WhatsApp</th>
-                    <th className="pb-2 font-medium">Valor</th>
-                    <th className="pb-2 font-medium">Vencimento</th>
-                    <th className="pb-2 font-medium">Pago</th>
+                    <th className="pb-2 font-medium">Link</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-borda">
@@ -234,9 +232,7 @@ export default function Importar() {
                     <tr key={c.id}>
                       <td className="py-2">{c.nome}</td>
                       <td className="py-2 tabular-nums">{formatarTelefone(c.telefone)}</td>
-                      <td className="py-2 tabular-nums">{c.valor !== undefined ? formatarMoeda(c.valor) : "-"}</td>
-                      <td className="py-2 tabular-nums">{c.vencimento ? formatarData(c.vencimento) : "-"}</td>
-                      <td className="py-2">{c.pago ? "sim" : "-"}</td>
+                      <td className="max-w-[220px] truncate py-2 text-suave">{c.link ?? "-"}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
-import type { Situacao, TipoCampanha } from "@/lib/tipos";
-import { NOME_CATEGORIA } from "@/lib/tipos";
+import type { TipoCampanha } from "@/lib/tipos";
+import { nomeTipo } from "@/lib/tipos";
 import { CaixaVazia } from "./Ilustracoes";
 
 /** Título grande da página (referência Zentra). `children` aparece abaixo (abas, passos). */
@@ -88,38 +88,26 @@ export function Cartao({
   );
 }
 
-const ESTILO_SELO: Partial<Record<Situacao | TipoCampanha, string>> = {
-  emitido: "bg-info-clara text-info",
-  a_vencer: "bg-alerta-clara text-alerta",
-  inadimplente: "bg-perigo-clara text-perigo",
-  pago: "bg-sucesso-clara text-sucesso",
-};
-// sem cobrança e campanhas (oferta, promoção…) usam o selo neutro
-const SELO_NEUTRO = "bg-cartao-2 text-texto";
-
-export function Selo({ situacao }: { situacao: Situacao | TipoCampanha }) {
+/** Selo do tipo de mensagem (oferta, promoção…): fundo neutro com a bolinha na cor do tipo */
+export function Selo({ tipo }: { tipo: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${ESTILO_SELO[situacao] ?? SELO_NEUTRO}`}>
-      <span className="size-1.5 rounded-full" style={{ background: COR_CATEGORIA[situacao] }} />
-      {NOME_CATEGORIA[situacao]}
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-cartao-2 px-2.5 py-1 text-xs font-medium text-texto">
+      <span className="size-1.5 rounded-full" style={{ background: corTipo(tipo) }} />
+      {nomeTipo(tipo)}
     </span>
   );
 }
 
-/** Cores dos gráficos (cores de sistema da Apple). Campanhas usam o azul da marca. */
-export const COR_CATEGORIA: Record<Situacao | TipoCampanha, string> = {
-  emitido: "var(--g-azul)",
-  a_vencer: "var(--g-laranja)",
-  inadimplente: "var(--g-vermelho)",
-  pago: "var(--g-verde)",
-  contato: "var(--apagado)",
+/** Cor de cada tipo de mensagem (cores de sistema da Apple) nos selos e gráficos */
+export const COR_TIPO: Record<TipoCampanha, string> = {
   oferta: "var(--g-azul)",
-  promocao: "var(--g-azul)",
-  aviso: "var(--g-azul)",
-  lembrete: "var(--g-azul)",
-  reativacao: "var(--g-azul)",
-  outro: "var(--g-azul)",
+  promocao: "var(--g-laranja)",
+  aviso: "var(--g-vermelho)",
+  lembrete: "var(--g-verde)",
+  reativacao: "var(--primaria-forte)",
+  outro: "var(--apagado)",
 };
+export const corTipo = (t: string) => (t in COR_TIPO ? COR_TIPO[t as TipoCampanha] : "var(--apagado)");
 
 export function Interruptor({ ligado, onChange, rotulo }: { ligado: boolean; onChange: (v: boolean) => void; rotulo: string }) {
   return (
